@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AZ-204 Training Plan · 1 Hour/Day</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Instrument+Sans:wght@400;500;600&family=Instrument+Mono&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --azure: #0078D4;
+  --azure-dark: #005A9E;
+  --azure-deep: #003057;
+  --azure-light: #EBF3FB;
+  --azure-glow: rgba(0,120,212,0.15);
+  --sky: #50E6FF;
+  --sky-dim: rgba(80,230,255,0.12);
+  --success: #107C10;
+  --success-bg: #DFF6DD;
+  --warn: #C7511B;
+  --warn-bg: #FFF4CE;
+  --surface: #0A0F1E;
+  --surface-2: #111827;
+  --surface-3: #1A2235;
+  --surface-4: #212D42;
+  --border: rgba(255,255,255,0.07);
+  --border-hi: rgba(80,230,255,0.25);
+  --text: #F0F4FF;
+  --text-2: #8FA3C4;
+  --text-3: #4D6080;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Instrument Sans', sans-serif;
+  background: var(--surface);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── GRID TEXTURE ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,120,212,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,120,212,0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── GLOW ORBS ── */
+.orb {
+  position: fixed; border-radius: 50%; pointer-events: none; z-index: 0; filter: blur(80px);
+}
+.orb-1 { width: 500px; height: 500px; background: rgba(0,120,212,0.12); top: -150px; right: -100px; }
+.orb-2 { width: 350px; height: 350px; background: rgba(80,230,255,0.06); bottom: 100px; left: -100px; }
+
+/* ── LAYOUT ── */
+.container { max-width: 900px; margin: 0 auto; padding: 0 24px 80px; position: relative; z-index: 1; }
+
+/* ── HEADER ── */
+header {
+  padding: 48px 0 40px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+.badge-top {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--sky-dim); border: 1px solid var(--border-hi);
+  border-radius: 99px; padding: 5px 14px;
+  font-size: 12px; color: var(--sky); letter-spacing: 0.04em;
+  font-family: 'Instrument Mono', monospace;
+  width: fit-content;
+}
+.badge-top::before { content: '●'; font-size: 8px; }
+
+h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(28px, 5vw, 44px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+h1 span { color: var(--sky); }
+
+.subtitle { font-size: 15px; color: var(--text-2); line-height: 1.6; max-width: 520px; }
+
+/* ── STATS BAR ── */
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+  margin-bottom: 40px;
+}
+.stat {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  text-align: center;
+  transition: border-color 0.2s;
+}
+.stat:hover { border-color: var(--border-hi); }
+.stat-val {
+  font-family: 'Syne', sans-serif;
+  font-size: 24px; font-weight: 700;
+  color: var(--sky);
+}
+.stat-lbl { font-size: 11px; color: var(--text-3); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+/* ── OVERALL PROGRESS ── */
+.progress-section {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin-bottom: 32px;
+}
+.progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.progress-title { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 600; }
+.progress-pct { font-size: 14px; color: var(--sky); font-family: 'Instrument Mono', monospace; }
+.progress-track {
+  height: 6px; background: var(--surface-4);
+  border-radius: 99px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--azure), var(--sky));
+  border-radius: 99px;
+  transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+}
+.days-grid { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 14px; }
+.day-pip {
+  width: 10px; height: 10px; border-radius: 2px;
+  background: var(--surface-4); cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+}
+.day-pip:hover { transform: scale(1.3); }
+.day-pip.done { background: var(--azure); }
+.day-pip.today { background: var(--sky); box-shadow: 0 0 6px var(--sky); }
+
+/* ── PHASE HEADER ── */
+.phase-header {
+  display: flex; align-items: center; gap: 14px;
+  margin: 36px 0 16px;
+}
+.phase-num {
+  width: 32px; height: 32px;
+  background: var(--azure-deep);
+  border: 1px solid var(--azure);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700;
+  color: var(--sky); flex-shrink: 0;
+}
+.phase-info { flex: 1; }
+.phase-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; }
+.phase-meta { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+.phase-progress-mini { display: flex; align-items: center; gap: 8px; }
+.phase-bar { height: 3px; width: 80px; background: var(--surface-4); border-radius: 99px; overflow: hidden; }
+.phase-bar-fill { height: 100%; background: var(--azure); border-radius: 99px; transition: width 0.4s; }
+.phase-pct-mini { font-size: 11px; color: var(--text-3); font-family: 'Instrument Mono', monospace; }
+
+/* ── DAY CARD ── */
+.day-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 10px;
+  overflow: hidden;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.day-card:hover { border-color: rgba(0,120,212,0.3); }
+.day-card.completed { border-color: rgba(16,124,16,0.25); }
+.day-card.today-card {
+  border-color: var(--sky);
+  box-shadow: 0 0 20px rgba(80,230,255,0.1);
+}
+
+.day-header {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 18px; cursor: pointer;
+  user-select: none;
+}
+.day-num-badge {
+  width: 36px; height: 36px; border-radius: 8px;
+  background: var(--surface-4);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700;
+  color: var(--text-2); flex-shrink: 0;
+  transition: background 0.2s, color 0.2s;
+}
+.day-card.completed .day-num-badge { background: rgba(16,124,16,0.2); color: #4CAF50; }
+.day-card.today-card .day-num-badge { background: rgba(80,230,255,0.15); color: var(--sky); }
+
+.day-header-info { flex: 1; min-width: 0; }
+.day-topic { font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.day-sub { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+
+.day-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.check-btn {
+  width: 28px; height: 28px; border-radius: 6px;
+  border: 1px solid var(--border);
+  background: transparent; cursor: pointer; color: var(--text-3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; transition: all 0.2s; flex-shrink: 0;
+}
+.check-btn:hover { border-color: #4CAF50; color: #4CAF50; background: rgba(16,124,16,0.1); }
+.day-card.completed .check-btn { background: rgba(16,124,16,0.2); border-color: #4CAF50; color: #4CAF50; }
+.chevron-icon { color: var(--text-3); font-size: 11px; transition: transform 0.2s; }
+.day-card.open .chevron-icon { transform: rotate(180deg); }
+
+/* ── DAY BODY ── */
+.day-body { display: none; padding: 0 18px 18px; border-top: 1px solid var(--border); }
+.day-card.open .day-body { display: block; }
+
+.time-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--sky-dim); border: 1px solid var(--border-hi);
+  border-radius: 99px; padding: 3px 10px;
+  font-size: 11px; color: var(--sky);
+  font-family: 'Instrument Mono', monospace;
+  margin: 14px 0 12px;
+}
+
+.resource-list { display: flex; flex-direction: column; gap: 8px; }
+
+.resource-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  background: var(--surface-3); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px 13px;
+  text-decoration: none; color: inherit;
+  transition: border-color 0.15s, background 0.15s;
+  cursor: pointer;
+}
+.resource-item:hover { border-color: rgba(0,120,212,0.4); background: var(--surface-4); }
+
+.res-icon {
+  width: 28px; height: 28px; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; flex-shrink: 0; margin-top: 1px;
+}
+.res-learn { background: rgba(0,120,212,0.2); }
+.res-lab { background: rgba(80,230,255,0.1); }
+.res-video { background: rgba(16,124,16,0.15); }
+.res-doc { background: rgba(199,81,27,0.15); }
+
+.res-info { flex: 1; }
+.res-title { font-size: 13px; font-weight: 500; color: var(--text); }
+.res-meta { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+
+.res-time {
+  font-family: 'Instrument Mono', monospace;
+  font-size: 11px; color: var(--text-3); flex-shrink: 0; margin-top: 4px;
+}
+
+.key-concepts {
+  margin-top: 12px;
+  background: var(--surface-3); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 12px 14px;
+}
+.concepts-title { font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+.concept-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.concept-tag {
+  font-size: 11px; padding: 3px 9px;
+  background: var(--azure-deep); border: 1px solid rgba(0,120,212,0.3);
+  border-radius: 99px; color: var(--text-2);
+  font-family: 'Instrument Mono', monospace;
+}
+
+/* ── EXAM TIPS ── */
+.tip-box {
+  background: rgba(199,81,27,0.08); border: 1px solid rgba(199,81,27,0.2);
+  border-radius: var(--radius-sm); padding: 10px 14px;
+  font-size: 12px; color: #EAA070; line-height: 1.5; margin-top: 10px;
+}
+.tip-box::before { content: '⚡ Exam tip: '; font-weight: 600; }
+
+/* ── FOOTER ── */
+.cert-footer {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px;
+  margin-top: 40px; text-align: center;
+}
+.cert-footer h3 { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+.cert-footer p { font-size: 13px; color: var(--text-2); margin-bottom: 16px; }
+.cert-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--azure); color: #fff;
+  border-radius: var(--radius-sm); padding: 10px 22px;
+  font-size: 13px; font-weight: 600; text-decoration: none;
+  transition: background 0.2s;
+}
+.cert-btn:hover { background: var(--azure-dark); }
+
+/* ── TODAY TAG ── */
+.today-tag {
+  font-size: 10px; padding: 2px 7px;
+  background: var(--sky); color: var(--surface);
+  border-radius: 99px; font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 600px) {
+  .stats-bar { grid-template-columns: repeat(2, 1fr); }
+  .day-topic { font-size: 13px; }
+  h1 { font-size: 26px; }
+}
+</style>
+</head>
+<body>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<div class="container">
+  <header>
+    <div class="badge-top">AZ-204 · Azure Developer Associate · Certification Path</div>
+    <h1>Your <span>60-Day</span><br/>Azure Training Plan</h1>
+    <p class="subtitle">One focused hour per day. All official Microsoft Learn resources. Structured to cover every exam domain and pass AZ-204.</p>
+  </header>
+
+  <!-- STATS -->
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-val">60</div><div class="stat-lbl">Total days</div></div>
+    <div class="stat"><div class="stat-val">1h</div><div class="stat-lbl">Per day</div></div>
+    <div class="stat"><div class="stat-val">8</div><div class="stat-lbl">Domains</div></div>
+    <div class="stat"><div class="stat-val" id="done-count">0</div><div class="stat-lbl">Days done</div></div>
+    <div class="stat"><div class="stat-val">70%</div><div class="stat-lbl">Pass score</div></div>
+  </div>
+
+  <!-- OVERALL PROGRESS -->
+  <div class="progress-section">
+    <div class="progress-header">
+      <span class="progress-title">Overall Progress</span>
+      <span class="progress-pct" id="overall-pct">0 / 60 days</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="overall-bar" style="width:0%"></div></div>
+    <div class="days-grid" id="days-pips"></div>
+  </div>
+
+  <!-- CONTENT RENDERED BY JS -->
+  <div id="plan-content"></div>
+
+  <div class="cert-footer">
+    <h3>Ready to certify? 🎓</h3>
+    <p>Schedule your AZ-204 exam on Microsoft Learn once you complete all 60 days and score 75%+ on practice assessments.</p>
+    <a href="https://learn.microsoft.com/en-us/credentials/certifications/azure-developer/" target="_blank" class="cert-btn">
+      📋 Book on Microsoft Learn
+    </a>
+  </div>
+</div>
+
+<script>
+const plan = [
+  // ── PHASE 1: Azure App Service & Web Apps (Days 1–8) ──
+  {
+    phase: 1, phaseTitle: "Azure App Service & Web Apps", phaseDays: "Days 1–8",
+    days: [
+      {
+        n:1, topic:"App Service fundamentals", sub:"Pricing tiers · deployment models",
+        resources:[
+          {type:"learn",title:"Introduction to Azure App Service",url:"https://learn.microsoft.com/en-us/training/modules/introduction-to-azure-app-service/",time:"35 min"},
+          {type:"doc",title:"App Service pricing tiers overview",url:"https://learn.microsoft.com/en-us/azure/app-service/overview-hosting-plans",time:"15 min"},
+          {type:"doc",title:"Create a web app quickstart",url:"https://learn.microsoft.com/en-us/azure/app-service/quickstart-dotnetcore",time:"10 min"}
+        ],
+        concepts:["Basic","Standard","Premium","Consumption","deployment slots","scaling"],
+        tip:"Know the difference between scale up (bigger VM) and scale out (more instances). This distinction appears in multiple scenario questions."
+      },
+      {
+        n:2, topic:"Deployment slots & zero-downtime", sub:"Swap · staging · rollback",
+        resources:[
+          {type:"learn",title:"Stage deployments with App Service slots",url:"https://learn.microsoft.com/en-us/training/modules/stage-deploy-app-service-deployment-slots/",time:"45 min"},
+          {type:"doc",title:"Deployment slot swap operations",url:"https://learn.microsoft.com/en-us/azure/app-service/deploy-staging-slots",time:"15 min"}
+        ],
+        concepts:["slot swap","staging slot","auto-swap","warm-up","sticky settings","slot-specific config"],
+        tip:"Settings marked as 'Deployment slot settings' stay with the slot on swap. Non-slot settings travel with the app. The exam loves testing this."
+      },
+      {
+        n:3, topic:"App Service configuration", sub:"App settings · connection strings · CORS",
+        resources:[
+          {type:"learn",title:"Configure web app settings",url:"https://learn.microsoft.com/en-us/training/modules/configure-web-app-settings/",time:"40 min"},
+          {type:"doc",title:"Environment variables and app settings",url:"https://learn.microsoft.com/en-us/azure/app-service/reference-app-settings",time:"20 min"}
+        ],
+        concepts:["WEBSITES_PORT","connection strings","CORS","always on","ARR affinity","health check endpoint"],
+        tip:"App settings override environment variables set in code. Connection strings in App Service override Web.config connection strings in .NET apps."
+      },
+      {
+        n:4, topic:"Autoscaling & monitoring", sub:"Rules · metrics · diagnostics",
+        resources:[
+          {type:"learn",title:"Scale apps in Azure App Service",url:"https://learn.microsoft.com/en-us/training/modules/scale-apps-app-service/",time:"40 min"},
+          {type:"doc",title:"Diagnose and solve problems in App Service",url:"https://learn.microsoft.com/en-us/azure/app-service/overview-diagnostics",time:"20 min"}
+        ],
+        concepts:["scale out rules","cooldown period","minimum instances","App Service Diagnostics","log streaming","metric alerts"],
+        tip:"Autoscale rules have a cooldown period to prevent flapping. Scale-in and scale-out cooldowns can be set independently."
+      },
+      {
+        n:5, topic:"VNet Integration & Hybrid Connections", sub:"Network isolation · private access",
+        resources:[
+          {type:"learn",title:"Integrate App Service with VNet",url:"https://learn.microsoft.com/en-us/training/modules/integrate-app-service-with-virtual-network/",time:"40 min"},
+          {type:"doc",title:"App Service networking features",url:"https://learn.microsoft.com/en-us/azure/app-service/networking-features",time:"20 min"}
+        ],
+        concepts:["VNet Integration","Private Endpoint","Hybrid Connections","inbound vs outbound","service endpoints","IP restrictions"],
+        tip:"VNet Integration = outbound traffic to private resources. Private Endpoint = inbound traffic locked to your VNet. Know which solves which problem."
+      },
+      {
+        n:6, topic:"Custom domains & TLS/SSL", sub:"Certificates · HTTPS enforcement",
+        resources:[
+          {type:"learn",title:"Secure app with custom domain & TLS",url:"https://learn.microsoft.com/en-us/training/modules/secure-app-with-oidc-and-azure-ad-b2c/",time:"30 min"},
+          {type:"doc",title:"Add TLS/SSL certificate to App Service",url:"https://learn.microsoft.com/en-us/azure/app-service/configure-ssl-certificate",time:"30 min"}
+        ],
+        concepts:["App Service managed cert","HTTPS Only","TLS 1.2","SNI SSL","IP SSL","certificate binding"],
+        tip:"App Service Managed Certificates are free but only work for custom domains, not wildcard or IP SSL. Know when to use each binding type."
+      },
+      {
+        n:7, topic:"Deployment methods", sub:"GitHub Actions · ZIP deploy · Run From Package",
+        resources:[
+          {type:"learn",title:"Deploy to App Service using GitHub Actions",url:"https://learn.microsoft.com/en-us/training/modules/deploy-app-service-github-actions/",time:"45 min"},
+          {type:"doc",title:"Run your app from a ZIP package",url:"https://learn.microsoft.com/en-us/azure/app-service/deploy-run-package",time:"15 min"}
+        ],
+        concepts:["GitHub Actions","ZIP deploy","FTP","Run From Package","Kudu","deployment credentials"],
+        tip:"Run From Package mounts the ZIP as read-only which prevents file-lock issues and makes deployments faster — know when this is preferred."
+      },
+      {
+        n:8, topic:"App Service review & practice assessment", sub:"Domain consolidation",
+        resources:[
+          {type:"learn",title:"AZ-204 practice assessment — App Service topics",url:"https://learn.microsoft.com/en-us/credentials/certifications/azure-developer/practice/assessment?assessmentId=35",time:"30 min"},
+          {type:"doc",title:"App Service documentation hub",url:"https://learn.microsoft.com/en-us/azure/app-service/",time:"30 min"}
+        ],
+        concepts:["review all concepts","practice questions","identify gaps","mark weak areas"],
+        tip:"Score yourself honestly. Any topic under 70% in the practice assessment needs an extra 30-min review session before the next phase."
+      }
+    ]
+  },
+
+  // ── PHASE 2: Azure Functions & Serverless (Days 9–16) ──
+  {
+    phase: 2, phaseTitle: "Azure Functions & Serverless", phaseDays: "Days 9–16",
+    days: [
+      {
+        n:9, topic:"Azure Functions fundamentals", sub:"Triggers · bindings · hosting plans",
+        resources:[
+          {type:"learn",title:"Introduction to Azure Functions",url:"https://learn.microsoft.com/en-us/training/modules/intro-azure-functions/",time:"35 min"},
+          {type:"doc",title:"Azure Functions triggers and bindings",url:"https://learn.microsoft.com/en-us/azure/azure-functions/functions-triggers-bindings",time:"25 min"}
+        ],
+        concepts:["Consumption plan","Premium plan","Dedicated plan","HTTP trigger","Timer trigger","input/output bindings"],
+        tip:"Cold starts only happen in the Consumption plan. Premium has pre-warmed instances. The exam will give you a scenario and ask which plan eliminates cold starts."
+      },
+      {
+        n:10, topic:"Function triggers in depth", sub:"Service Bus · Event Hub · Blob · Queue",
+        resources:[
+          {type:"learn",title:"Chain Azure Functions using bindings",url:"https://learn.microsoft.com/en-us/training/modules/chain-azure-functions-data-using-bindings/",time:"50 min"},
+          {type:"doc",title:"Azure Functions trigger reference",url:"https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-expressions-patterns",time:"10 min"}
+        ],
+        concepts:["ServiceBusTrigger","EventHubTrigger","BlobTrigger","QueueTrigger","TimerTrigger","binding expressions"],
+        tip:"Blob trigger has delayed detection (polling). Use Event Grid trigger + Blob for near-real-time blob processing. This is a common comparison question."
+      },
+      {
+        n:11, topic:"Durable Functions — orchestration patterns", sub:"Fan-out · chaining · async HTTP",
+        resources:[
+          {type:"learn",title:"Create a long-running serverless workflow",url:"https://learn.microsoft.com/en-us/training/modules/create-long-running-serverless-workflow-with-durable-functions/",time:"50 min"},
+          {type:"doc",title:"Durable Functions patterns",url:"https://learn.microsoft.com/en-us/azure/azure-functions/durable/durable-functions-overview",time:"10 min"}
+        ],
+        concepts:["orchestrator function","activity function","client function","entity function","fan-out/fan-in","chaining","async HTTP API","monitor","human interaction"],
+        tip:"Orchestrator functions MUST be deterministic. Never use DateTime.Now, Guid.NewGuid(), random, or direct HTTP calls inside them — use activity functions for all of that."
+      },
+      {
+        n:12, topic:"Durable Functions — advanced topics", sub:"Eternal orchestrations · versioning · entities",
+        resources:[
+          {type:"learn",title:"Durable Functions entity functions",url:"https://learn.microsoft.com/en-us/azure/azure-functions/durable/durable-functions-entities",time:"30 min"},
+          {type:"doc",title:"Durable task hubs and storage providers",url:"https://learn.microsoft.com/en-us/azure/azure-functions/durable/durable-functions-task-hubs",time:"30 min"}
+        ],
+        concepts:["task hub","entity functions","eternal orchestrations","external events","WaitForExternalEvent","versioning strategies"],
+        tip:"Task hubs isolate Durable Functions environments. Use different hub names for dev/staging/prod in the same storage account."
+      },
+      {
+        n:13, topic:"Functions security & identity", sub:"Managed Identity · function keys · RBAC",
+        resources:[
+          {type:"learn",title:"Secure Azure Functions",url:"https://learn.microsoft.com/en-us/training/modules/secure-azure-functions/",time:"40 min"},
+          {type:"doc",title:"Function access keys",url:"https://learn.microsoft.com/en-us/azure/azure-functions/security-concepts",time:"20 min"}
+        ],
+        concepts:["function key","host key","master key","anonymous access","Managed Identity in Functions","RBAC","function app identity"],
+        tip:"Function keys are for HTTP triggers only. For other triggers (Service Bus, etc.), use RBAC and Managed Identity — not keys."
+      },
+      {
+        n:14, topic:"Functions deployment & configuration", sub:"App settings · proxies · slots",
+        resources:[
+          {type:"learn",title:"Develop and configure Azure Functions",url:"https://learn.microsoft.com/en-us/training/modules/develop-test-deploy-azure-functions-with-core-tools/",time:"50 min"},
+          {type:"doc",title:"Deployment slots for Azure Functions",url:"https://learn.microsoft.com/en-us/azure/azure-functions/functions-deployment-slots",time:"10 min"}
+        ],
+        concepts:["Azure Functions Core Tools","local.settings.json","FUNCTIONS_WORKER_RUNTIME","deployment slots in Functions","sticky settings"],
+        tip:"local.settings.json is never deployed — it's for local development only. Values go into App Settings in the portal for production."
+      },
+      {
+        n:15, topic:"Monitoring Functions with Application Insights", sub:"Telemetry · sampling · live metrics",
+        resources:[
+          {type:"learn",title:"Monitor Azure Functions",url:"https://learn.microsoft.com/en-us/training/modules/monitor-azure-functions/",time:"40 min"},
+          {type:"doc",title:"Application Insights for Azure Functions",url:"https://learn.microsoft.com/en-us/azure/azure-functions/functions-monitoring",time:"20 min"}
+        ],
+        concepts:["Application Insights","APPINSIGHTS_INSTRUMENTATIONKEY","adaptive sampling","live metrics","custom telemetry","ILogger"],
+        tip:"Sampling reduces telemetry cost but can hide rare errors. For 100% capture of exceptions, configure sampling exclusions in host.json."
+      },
+      {
+        n:16, topic:"Functions review & practice", sub:"Domain consolidation",
+        resources:[
+          {type:"learn",title:"AZ-204 serverless practice assessment",url:"https://learn.microsoft.com/en-us/credentials/certifications/azure-developer/practice/assessment?assessmentId=35",time:"30 min"},
+          {type:"doc",title:"Azure Functions documentation hub",url:"https://learn.microsoft.com/en-us/azure/azure-functions/",time:"30 min"}
+        ],
+        concepts:["review Durable patterns","hosting plan comparison","trigger types","determinism rules"],
+        tip:"Draw the fan-out/fan-in pattern from memory. If you can explain why orchestrators must be deterministic in your own words, you're ready."
+      }
+    ]
+  },
+
+  // ── PHASE 3: Azure Storage (Days 17–22) ──
+  {
+    phase: 3, phaseTitle: "Azure Storage", phaseDays: "Days 17–22",
+    days: [
+      {
+        n:17, topic:"Blob Storage fundamentals", sub:"Tiers · containers · access levels",
+        resources:[
+          {type:"learn",title:"Store data in Azure Blob Storage",url:"https://learn.microsoft.com/en-us/training/modules/store-app-data-with-azure-blob-storage/",time:"45 min"},
+          {type:"doc",title:"Blob storage access tiers",url:"https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview",time:"15 min"}
+        ],
+        concepts:["Hot tier","Cool tier","Archive tier","rehydration","lifecycle management","block blob","append blob","page blob"],
+        tip:"Archive rehydration can take hours. Rehydration priority: Standard (up to 15h) vs High (under 1h, more expensive). Know the use cases for block vs append vs page blobs."
+      },
+      {
+        n:18, topic:"Blob Storage SDK & operations", sub:"Upload · download · metadata · leases",
+        resources:[
+          {type:"learn",title:"Work with Azure Blob Storage SDK",url:"https://learn.microsoft.com/en-us/training/modules/work-azure-blob-storage/",time:"50 min"},
+          {type:"doc",title:"Blob service REST API reference",url:"https://learn.microsoft.com/en-us/rest/api/storageservices/blob-service-rest-api",time:"10 min"}
+        ],
+        concepts:["BlobServiceClient","BlobContainerClient","BlobClient","UploadAsync","blob metadata","blob tags","leases","snapshots"],
+        tip:"Blob leases prevent concurrent writes. Lease IDs must be included in mutating requests. Know the 4 lease states: Available, Leased, Expired, Broken."
+      },
+      {
+        n:19, topic:"SAS tokens — all types", sub:"Service · Account · User Delegation",
+        resources:[
+          {type:"learn",title:"Control access to Azure Storage with SAS",url:"https://learn.microsoft.com/en-us/training/modules/control-access-to-azure-storage-with-sas/",time:"45 min"},
+          {type:"doc",title:"Grant limited access with SAS",url:"https://learn.microsoft.com/en-us/azure/storage/common/storage-sas-overview",time:"15 min"}
+        ],
+        concepts:["Service SAS","Account SAS","User Delegation SAS","stored access policy","ad-hoc SAS","SAS revocation","signed permissions"],
+        tip:"User Delegation SAS is signed with Azure AD credentials (not storage account key) — it's the most secure SAS type. Revoke it by deleting the user delegation key."
+      },
+      {
+        n:20, topic:"Azure Cosmos DB fundamentals", sub:"APIs · partitioning · RU/s",
+        resources:[
+          {type:"learn",title:"Explore Azure Cosmos DB",url:"https://learn.microsoft.com/en-us/training/modules/explore-azure-cosmos-db/",time:"45 min"},
+          {type:"doc",title:"Partitioning in Azure Cosmos DB",url:"https://learn.microsoft.com/en-us/azure/cosmos-db/partitioning-overview",time:"15 min"}
+        ],
+        concepts:["Request Units","logical partition","physical partition","partition key","cross-partition query","global distribution","multi-region writes"],
+        tip:"Hot partitions occur when one partition key receives most requests. Choose a partition key with high cardinality and even request distribution — not sequential IDs."
+      },
+      {
+        n:21, topic:"Cosmos DB consistency levels & SDK", sub:"5 levels · SQL API · change feed",
+        resources:[
+          {type:"learn",title:"Work with Azure Cosmos DB",url:"https://learn.microsoft.com/en-us/training/modules/work-with-cosmos-db/",time:"50 min"},
+          {type:"doc",title:"Consistency levels in Azure Cosmos DB",url:"https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels",time:"10 min"}
+        ],
+        concepts:["Strong","Bounded Staleness","Session","Consistent Prefix","Eventual","CosmosClient","change feed processor","lease container"],
+        tip:"Session consistency is the default and most used. It guarantees your own reads reflect your own writes — ideal for user-facing applications."
+      },
+      {
+        n:22, topic:"Storage review & Table/Queue Storage", sub:"Domain consolidation",
+        resources:[
+          {type:"learn",title:"Store data in Azure Table Storage",url:"https://learn.microsoft.com/en-us/training/modules/store-data-azure-table-storage/",time:"30 min"},
+          {type:"learn",title:"Communicate between apps with Azure Queue Storage",url:"https://learn.microsoft.com/en-us/training/modules/communicate-between-apps-with-azure-queue-storage/",time:"30 min"}
+        ],
+        concepts:["PartitionKey","RowKey","Queue Storage","visibility timeout","poison message","dequeue count","MaxDequeueCount"],
+        tip:"Queue Storage messages have a max size of 64 KB and a max TTL of 7 days. Service Bus handles enterprise features like sessions and dead-letter queues."
+      }
+    ]
+  },
+
+  // ── PHASE 4: Azure AD & Security (Days 23–29) ──
+  {
+    phase: 4, phaseTitle: "Azure AD & Security", phaseDays: "Days 23–29",
+    days: [
+      {
+        n:23, topic:"Azure AD app registration", sub:"OAuth 2.0 · scopes · service principals",
+        resources:[
+          {type:"learn",title:"Implement authentication with MSAL",url:"https://learn.microsoft.com/en-us/training/modules/implement-authentication-by-using-microsoft-authentication-library/",time:"50 min"},
+          {type:"doc",title:"App registration essentials",url:"https://learn.microsoft.com/en-us/azure/active-directory/develop/quickstart-register-app",time:"10 min"}
+        ],
+        concepts:["client_id","tenant_id","redirect URI","scopes","delegated permissions","application permissions","admin consent","service principal"],
+        tip:"Delegated permissions (scp claim) require user consent. Application permissions (roles claim) require admin consent. This distinction is fundamental."
+      },
+      {
+        n:24, topic:"OAuth 2.0 flows & JWT", sub:"PKCE · Client Creds · OBO · Device Code",
+        resources:[
+          {type:"learn",title:"Implement OAuth 2.0 authorization code flow",url:"https://learn.microsoft.com/en-us/training/modules/implement-authentication-by-using-microsoft-authentication-library/",time:"40 min"},
+          {type:"doc",title:"Microsoft identity platform token reference",url:"https://learn.microsoft.com/en-us/azure/active-directory/develop/access-tokens",time:"20 min"}
+        ],
+        concepts:["Auth Code + PKCE","Client Credentials","On-Behalf-Of","Device Code","implicit (deprecated)","aud","oid","sub","appid","scp","roles"],
+        tip:"If the question involves a SPA or mobile app with a user: Auth Code + PKCE. No user present (daemon): Client Credentials. API calling API with user identity: OBO."
+      },
+      {
+        n:25, topic:"Managed Identity & Key Vault", sub:"System vs user assigned · access policies · RBAC",
+        resources:[
+          {type:"learn",title:"Implement secure app solutions",url:"https://learn.microsoft.com/en-us/training/modules/implement-secure-cloud-solutions/",time:"50 min"},
+          {type:"doc",title:"Key Vault developer guide",url:"https://learn.microsoft.com/en-us/azure/key-vault/general/developers-guide",time:"10 min"}
+        ],
+        concepts:["system-assigned MI","user-assigned MI","Key Vault access policy","Key Vault RBAC","DefaultAzureCredential","secrets","keys","certificates"],
+        tip:"DefaultAzureCredential tries Managed Identity automatically in Azure. For local dev it falls back to Azure CLI credentials. Use it everywhere — it works in both environments."
+      },
+      {
+        n:26, topic:"Microsoft Graph API", sub:"SDK · permissions · common endpoints",
+        resources:[
+          {type:"learn",title:"Access user data with Microsoft Graph",url:"https://learn.microsoft.com/en-us/training/modules/msgraph-access-user-data/",time:"45 min"},
+          {type:"doc",title:"Microsoft Graph REST API v1.0 reference",url:"https://learn.microsoft.com/en-us/graph/api/overview",time:"15 min"}
+        ],
+        concepts:["GraphServiceClient","User.Read","Mail.Read","delegated vs application","/me endpoint","$select","$filter","batch requests"],
+        tip:"The /me endpoint only works with delegated permissions (user context). Use /users/{id} with application permissions. Know which requires which."
+      },
+      {
+        n:27, topic:"Secure data with encryption", sub:"Storage encryption · Key Vault CMK · TDE",
+        resources:[
+          {type:"learn",title:"Manage keys and secrets in Key Vault",url:"https://learn.microsoft.com/en-us/training/modules/manage-secrets-with-azure-key-vault/",time:"40 min"},
+          {type:"doc",title:"Azure encryption at rest",url:"https://learn.microsoft.com/en-us/azure/security/fundamentals/encryption-atrest",time:"20 min"}
+        ],
+        concepts:["encryption at rest","customer-managed keys","server-side encryption","Key Vault HSM","secret rotation","certificate management","auto-renewal"],
+        tip:"By default Azure manages encryption keys (platform-managed). Customer-managed keys give you control but require Key Vault and proper access policies."
+      },
+      {
+        n:28, topic:"API Management security policies", sub:"JWT validation · rate limiting · CORS",
+        resources:[
+          {type:"learn",title:"Explore API Management",url:"https://learn.microsoft.com/en-us/training/modules/explore-api-management/",time:"45 min"},
+          {type:"doc",title:"API Management policy reference",url:"https://learn.microsoft.com/en-us/azure/api-management/api-management-policies",time:"15 min"}
+        ],
+        concepts:["validate-jwt","rate-limit-by-key","cors","set-backend-service","rewrite-uri","inbound/outbound/backend/error","policy scopes"],
+        tip:"Policy scope order: Global → Product → API → Operation. More specific scopes override broader ones unless you use <base/> to include parent policies."
+      },
+      {
+        n:29, topic:"Security review & practice", sub:"Domain consolidation",
+        resources:[
+          {type:"learn",title:"Security in AZ-204 — practice assessment",url:"https://learn.microsoft.com/en-us/credentials/certifications/azure-developer/practice/assessment?assessmentId=35",time:"30 min"},
+          {type:"doc",title:"Azure security documentation hub",url:"https://learn.microsoft.com/en-us/azure/security/",time:"30 min"}
+        ],
+        concepts:["review OAuth flows","Managed Identity patterns","Key Vault best practices","JWT claim validation"],
+        tip:"Draw the OAuth flow decision tree from memory: user present? → PKCE. No user? → Client Credentials. API chain? → OBO. No browser? → Device Code."
+      }
+    ]
+  },
+
+  // ── PHASE 5: Messaging & Events (Days 30–36) ──
+  {
+    phase: 5, phaseTitle: "Messaging & Event-Driven Services", phaseDays: "Days 30–36",
+    days: [
+      {
+        n:30, topic:"Azure Service Bus", sub:"Queues · topics · sessions · dead-letter",
+        resources:[
+          {type:"learn",title:"Discover Azure message queues",url:"https://learn.microsoft.com/en-us/training/modules/discover-azure-message-queue/",time:"50 min"},
+          {type:"doc",title:"Service Bus queues, topics, and subscriptions",url:"https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-queues-topics-subscriptions",time:"10 min"}
+        ],
+        concepts:["queue vs topic","FIFO with sessions","dead-letter queue","peek-lock","receive-and-delete","message lock renewal","duplicate detection","TTL"],
+        tip:"Sessions enable FIFO and exactly-once processing. Without sessions, Service Bus only guarantees at-least-once delivery with approximate ordering."
+      },
+      {
+        n:31, topic:"Service Bus SDK & advanced features", sub:"Filters · transactions · deferred",
+        resources:[
+          {type:"learn",title:"Implement message-based solutions",url:"https://learn.microsoft.com/en-us/training/modules/discover-azure-message-queue/",time:"40 min"},
+          {type:"doc",title:"Service Bus advanced features",url:"https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-premium-messaging",time:"20 min"}
+        ],
+        concepts:["ServiceBusClient","ServiceBusSender","ServiceBusProcessor","correlation filter","SQL filter","message deferral","transactions","Standard vs Premium"],
+        tip:"Premium tier has dedicated capacity and supports VNet integration and large messages (up to 100 MB). Standard uses shared capacity and has a 256 KB limit."
+      },
+      {
+        n:32, topic:"Azure Event Hubs", sub:"Partitions · consumer groups · capture",
+        resources:[
+          {type:"learn",title:"Enable message-based communication with Event Hubs",url:"https://learn.microsoft.com/en-us/training/modules/enable-reliable-messaging-for-big-data-apps-using-event-hubs/",time:"50 min"},
+          {type:"doc",title:"Event Hubs features overview",url:"https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-features",time:"10 min"}
+        ],
+        concepts:["partition","consumer group","throughput unit","Event Hubs Capture","offset","checkpoint","EventProcessorClient","Kafka endpoint"],
+        tip:"Event Hubs retains messages (default 1 day, max 7 days Standard / 90 days Premium). Use Event Hubs Capture to automatically archive to Blob or Data Lake."
+      },
+      {
+        n:33, topic:"Azure Event Grid", sub:"Topics · subscriptions · event schema",
+        resources:[
+          {type:"learn",title:"Respond to events with Azure Event Grid",url:"https://learn.microsoft.com/en-us/training/modules/react-to-state-changes-using-event-grid/",time:"45 min"},
+          {type:"doc",title:"Event Grid event schema",url:"https://learn.microsoft.com/en-us/azure/event-grid/event-schema",time:"15 min"}
+        ],
+        concepts:["system topic","custom topic","event subscription","webhook","dead-letter for Event Grid","retry policy","CloudEvents schema","event filtering"],
+        tip:"Event Grid uses push delivery (webhooks) while Event Hubs uses pull (consumer reads). Event Grid retries for up to 24 hours with exponential backoff."
+      },
+      {
+        n:34, topic:"Messaging service comparison", sub:"Service Bus vs Event Hubs vs Event Grid vs Queue",
+        resources:[
+          {type:"doc",title:"Choose between messaging services",url:"https://learn.microsoft.com/en-us/azure/service-bus-messaging/compare-messaging-services",time:"30 min"},
+          {type:"doc",title:"Storage queues vs Service Bus queues",url:"https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-azure-and-service-bus-queues-compared-contrasted",time:"30 min"}
+        ],
+        concepts:["enterprise messaging → Service Bus","high-throughput streaming → Event Hubs","reactive eventing → Event Grid","simple queuing → Storage Queue"],
+        tip:"KEY decision table: ordered/transactional = Service Bus. Millions of events/sec = Event Hubs. React to Azure resource changes = Event Grid. Simple reliable queue = Storage Queue."
+      },
+      {
+        n:35, topic:"Azure Cache for Redis", sub:"Data structures · patterns · tiers",
+        resources:[
+          {type:"learn",title:"Develop for Azure Cache for Redis",url:"https://learn.microsoft.com/en-us/training/modules/develop-for-azure-cache-for-redis/",time:"50 min"},
+          {type:"doc",title:"Redis cache best practices",url:"https://learn.microsoft.com/en-us/azure/azure-cache-for-redis/cache-best-practices-development",time:"10 min"}
+        ],
+        concepts:["String","Hash","List","Sorted Set ZSET","Set","ZADD/ZRANGE","cache-aside pattern","TTL","pub/sub","Basic vs Standard vs Premium"],
+        tip:"ZSET (Sorted Set) for leaderboards, Hash for session data, List for queues/activity feeds. Know the O(log N) complexity of sorted set operations."
+      },
+      {
+        n:36, topic:"Messaging review & practice", sub:"Domain consolidation",
+        resources:[
+          {type:"learn",title:"Messaging practice assessment",url:"https://learn.microsoft.com/en-us/credentials/certifications/azure-developer/practice/assessment?assessmentId=35",time:"30 min"},
+          {type:"doc",title:"Azure messaging documentation hub",url:"https://learn.microsoft.com/en-us/azure/service-bus-messaging/",time:"30 min"}
+        ],
+        concepts:["service comparison","Service Bus sessions","Event Hubs partitions","Event Grid push model","Redis data structures"],
+        tip:"When the exam says 'millions of events per second from IoT' — Event Hubs. When it says 'guaranteed order, exactly-once, financial transaction' — Service Bus with sessions."
+      }
+    ]
+  },
+
+  // ── PHASE 6: Containers & Kubernetes (Days 37–43) ──
+  {
+    phase: 6, phaseTitle: "Containers, ACI & AKS", phaseDays: "Days 37–43",
+    days: [
+      {
+        n:37, topic:"Azure Container Registry & Docker", sub:"Build · push · pull · ACR tasks",
+        resources:[
+          {type:"learn",title:"Deploy container images with Azure Container Registry",url:"https://learn.microsoft.com/en-us/training/modules/publish-container-image-to-azure-container-registry/",time:"50 min"},
+          {type:"doc",title:"ACR authentication options",url:"https://learn.microsoft.com/en-us/azure/container-registry/container-registry-authentication",time:"10 min"}
+        ],
+        concepts:["ACR Basic/Standard/Premium","admin user","service principal authentication","Managed Identity pull","ACR Tasks","geo-replication","content trust"],
+        tip:"Admin user is convenient but not recommended for production. Use Managed Identity or service principal for automated pipelines pulling from ACR."
+      },
+      {
+        n:38, topic:"Azure Container Instances (ACI)", sub:"Quick deploys · groups · restart policy",
+        resources:[
+          {type:"learn",title:"Run container images in Azure Container Instances",url:"https://learn.microsoft.com/en-us/training/modules/run-docker-with-azure-container-instances/",time:"50 min"},
+          {type:"doc",title:"Container groups in ACI",url:"https://learn.microsoft.com/en-us/azure/container-instances/container-instances-container-groups",time:"10 min"}
+        ],
+        concepts:["container group","sidecar pattern","restart policy","Always/Never/OnFailure","persistent storage","Azure Files mount","VNet deployment","environment variables","secrets"],
+        tip:"Container groups in ACI share a network namespace (same IP, ports). This enables sidecar patterns. Think of a container group like a Kubernetes pod."
+      },
+      {
+        n:39, topic:"Azure Kubernetes Service — fundamentals", sub:"Pods · deployments · services",
+        resources:[
+          {type:"learn",title:"Introduction to AKS",url:"https://learn.microsoft.com/en-us/training/modules/intro-to-azure-kubernetes-service/",time:"35 min"},
+          {type:"learn",title:"Deploy containerized apps to AKS",url:"https://learn.microsoft.com/en-us/training/modules/deploy-azure-kubernetes-service/",time:"25 min"}
+        ],
+        concepts:["Pod","Deployment","ReplicaSet","Service (ClusterIP/LoadBalancer/NodePort)","Namespace","Node pool","kubectl","kubeconfig"],
+        tip:"A Deployment manages ReplicaSets which manage Pods. If a pod crashes, the Deployment controller recreates it automatically — this is self-healing."
+      },
+      {
+        n:40, topic:"AKS — networking & storage", sub:"Ingress · PVC · ConfigMaps · Secrets",
+        resources:[
+          {type:"learn",title:"AKS networking concepts",url:"https://learn.microsoft.com/en-us/azure/aks/concepts-network",time:"30 min"},
+          {type:"doc",title:"Storage options for AKS",url:"https://learn.microsoft.com/en-us/azure/aks/concepts-storage",time:"30 min"}
+        ],
+        concepts:["Ingress controller","Ingress rules","PersistentVolume","PersistentVolumeClaim","ConfigMap","Kubernetes Secret","Azure Disk","Azure Files in AKS"],
+        tip:"ConfigMap = non-sensitive configuration. Kubernetes Secret = base64-encoded sensitive data. For production, use Azure Key Vault Provider for Secrets Store CSI Driver."
+      },
+      {
+        n:41, topic:"AKS — scaling & upgrades", sub:"HPA · cluster autoscaler · rolling updates",
+        resources:[
+          {type:"learn",title:"Scale applications in AKS",url:"https://learn.microsoft.com/en-us/azure/aks/tutorial-kubernetes-scale",time:"30 min"},
+          {type:"doc",title:"Upgrade an AKS cluster",url:"https://learn.microsoft.com/en-us/azure/aks/upgrade-cluster",time:"30 min"}
+        ],
+        concepts:["HorizontalPodAutoscaler","Cluster Autoscaler","node pool scaling","rolling update","maxSurge","maxUnavailable","blue/green with AKS","drain and cordon"],
+        tip:"HPA scales pods based on CPU/memory. Cluster Autoscaler scales nodes based on pending pods. They work together for full auto-scaling."
+      },
+      {
+        n:42, topic:"AKS — identity & security", sub:"Managed Identity · RBAC · network policies",
+        resources:[
+          {type:"learn",title:"AKS security concepts",url:"https://learn.microsoft.com/en-us/azure/aks/concepts-security",time:"35 min"},
+          {type:"doc",title:"Use Managed Identity in AKS",url:"https://learn.microsoft.com/en-us/azure/aks/use-managed-identity",time:"25 min"}
+        ],
+        concepts:["AKS Managed Identity","pod identity","Workload Identity","network policy","Azure CNI","kubenet","RBAC in AKS","Azure RBAC for Kubernetes"],
+        tip:"Workload Identity is the current recommended approach for pods to access Azure resources — replacing the older pod identity add-on."
+      },
+      {
+        n:43, topic:"Containers review & practice", sub:"Domain consolidation",
+        resources:[
+          {type:"learn",title:"AKS and containers practice assessment",url:"https://learn.microsoft.com/en-us/credentials/certifications/azure-developer/practice/assessment?assessmentId=35",time:"30 min"},
+          {type:"doc",title:"AKS documentation hub",url:"https://learn.microsoft.com/en-us/azure/aks/",time:"30 min"}
+        ],
+        concepts:["ACI vs AKS comparison","container groups","Deployment vs Pod","scaling strategies","ACR integration"],
+        tip:"ACI = fastest, simplest, no orchestration. AKS = full orchestration, best for complex multi-container production apps."
+      }
+    ]
+  },
+
+  // ── PHASE 7: Monitoring, CDN & API Management (Days 44–52) ──
+  {
+    phase: 7, phaseTitle: "Monitoring, CDN & API Management", phaseDays: "Days 44–52",
+    days: [
+      {
+        n:44, topic:"Application Insights", sub:"SDK · telemetry · dependency tracking",
+        resources:[
+          {type:"learn",title:"Monitor app performance with Application Insights",url:"https://learn.microsoft.com/en-us/training/modules/monitor-app-performance/",time:"50 min"},
+          {type:"doc",title:"Application Insights overview",url:"https://learn.microsoft.com/en-us/azure/azure-monitor/app/app-insights-overview",time:"10 min"}
+        ],
+        concepts:["TrackEvent","TrackException","TrackDependency","TrackMetric","custom dimensions","availability tests","sampling","connection string vs instrumentation key"],
+        tip:"Use connection string (not instrumentation key) for new Application Insights integrations — Microsoft is deprecating the key-based approach."
+      },
+      {
+        n:45, topic:"Azure Monitor & Log Analytics", sub:"KQL queries · alerts · workbooks",
+        resources:[
+          {type:"learn",title:"Analyze and visualize with Azure Monitor",url:"https://learn.microsoft.com/en-us/training/modules/analyze-infrastructure-with-azure-monitor-logs/",time:"45 min"},
+          {type:"doc",title:"KQL quick reference",url:"https://learn.microsoft.com/en-us/azure/data-explorer/kusto/query/kql-quick-reference",time:"15 min"}
+        ],
+        concepts:["Log Analytics workspace","KQL","requests table","exceptions table","metric alerts","action groups","workbooks","diagnostic settings"],
+        tip:"Basic KQL for the exam: | where, | project, | summarize, | order by, | count. The exam expects you to read KQL queries, not necessarily write complex ones."
+      },
+      {
+        n:46, topic:"Azure CDN & Front Door", sub:"Caching · rules · origins",
+        resources:[
+          {type:"learn",title:"Develop for Azure CDN",url:"https://learn.microsoft.com/en-us/training/modules/develop-for-azure-content-delivery-networks/",time:"45 min"},
+          {type:"doc",title:"Azure CDN features",url:"https://learn.microsoft.com/en-us/azure/cdn/cdn-features",time:"15 min"}
+        ],
+        concepts:["CDN profile","CDN endpoint","origin","caching rules","cache-control headers","TTL","purge","query string caching","geo-filtering","Azure Front Door"],
+        tip:"CDN caches at edge nodes. Purge is immediate but updates take time to propagate globally. Know the 3 query string caching modes: ignore, bypass, use-full-URL."
+      },
+      {
+        n:47, topic:"Azure API Management — fundamentals", sub:"Gateway · portal · policies",
+        resources:[
+          {type:"learn",title:"Explore Azure API Management",url:"https://learn.microsoft.com/en-us/training/modules/explore-api-management/",time:"50 min"},
+          {type:"doc",title:"API Management policies overview",url:"https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-policies",time:"10 min"}
+        ],
+        concepts:["APIM gateway","developer portal","management plane","products","subscriptions","API versions","revisions","backends"],
+        tip:"API revisions = non-breaking changes (current, no version change). API versions = breaking changes (v1, v2). Products bundle APIs and control access via subscriptions."
+      },
+      {
+        n:48, topic:"APIM policies in depth", sub:"All 4 sections · transformations · caching",
+        resources:[
+          {type:"learn",title:"APIM policy expressions",url:"https://learn.microsoft.com/en-us/azure/api-management/api-management-policy-expressions",time:"30 min"},
+          {type:"doc",title:"APIM policy reference index",url:"https://learn.microsoft.com/en-us/azure/api-management/api-management-policies",time:"30 min"}
+        ],
+        concepts:["inbound","outbound","backend","on-error","<base/>","validate-jwt","rate-limit-by-key","set-header","rewrite-uri","cache-lookup","mock-response","send-request"],
+        tip:"Forgetting <base/> in a policy section means parent policies DON'T execute. Always include it unless you intentionally want to override the parent completely."
+      },
+      {
+        n:49, topic:"Azure App Configuration & feature flags", sub:"Labels · feature management · snapshots",
+        resources:[
+          {type:"learn",title:"Implement Azure App Configuration",url:"https://learn.microsoft.com/en-us/training/modules/implement-azure-app-configuration/",time:"50 min"},
+          {type:"doc",title:"Feature management overview",url:"https://learn.microsoft.com/en-us/azure/azure-app-configuration/concept-feature-management",time:"10 min"}
+        ],
+        concepts:["App Configuration store","key-value pairs","labels","feature flags","IFeatureManager","percentage rollout","sentinel key","push refresh","snapshots"],
+        tip:"App Configuration is for non-sensitive settings and feature flags. Sensitive values belong in Key Vault. App Configuration can reference Key Vault secrets."
+      },
+      {
+        n:50, topic:"Azure Event-driven architecture", sub:"Event-driven patterns · webhooks · retry",
+        resources:[
+          {type:"learn",title:"Architect event-driven solutions on Azure",url:"https://learn.microsoft.com/en-us/training/paths/architect-messaging-serverless/",time:"60 min"}
+        ],
+        concepts:["event-driven vs request-driven","idempotency","poison message handling","dead-letter pattern","retry with exponential backoff","event sourcing","CQRS"],
+        tip:"Idempotency means processing the same message twice has the same result as processing it once. This is critical for reliable messaging — always design handlers to be idempotent."
+      },
+      {
+        n:51, topic:"Azure Search & Cognitive Services basics", sub:"Index · skillset · search SDK",
+        resources:[
+          {type:"learn",title:"Introduction to Azure AI Search",url:"https://learn.microsoft.com/en-us/training/modules/intro-to-azure-search/",time:"40 min"},
+          {type:"doc",title:"Azure AI Search developer guide",url:"https://learn.microsoft.com/en-us/azure/search/search-what-is-azure-search",time:"20 min"}
+        ],
+        concepts:["index","indexer","data source","skillset","semantic search","SearchClient","$filter","$select","@search.score","vector search"],
+        tip:"Azure AI Search exam coverage is light in AZ-204 but it appears in scenario questions. Know: index = structure, indexer = populates index, skillset = AI enrichment pipeline."
+      },
+      {
+        n:52, topic:"Monitoring & APIM review", sub:"Domain consolidation",
+        resources:[
+          {type:"learn",title:"Practice assessment — monitoring & integration",url:"https://learn.microsoft.com/en-us/credentials/certifications/azure-developer/practice/assessment?assessmentId=35",time:"30 min"},
+          {type:"doc",title:"Azure Monitor documentation hub",url:"https://learn.microsoft.com/en-us/azure/azure-monitor/",time:"30 min"}
+        ],
+        concepts:["Application Insights SDK","KQL basics","APIM policy scopes","CDN caching modes","App Configuration vs Key Vault"],
+        tip:"Application Insights, APIM, and Azure Monitor together form the observability and governance layer of your app. Know how they complement each other."
+      }
+    ]
+  },
+
+  // ── PHASE 8: Exam Prep (Days 53–60) ──
+  {
+    phase: 8, phaseTitle: "Exam Preparation & Final Review", phaseDays: "Days 53–60",
+    days: [
+      {
+        n:53, topic:"Full practice assessment #1", sub:"Official Microsoft assessment — identify gaps",
+        resources:[
+          {type:"learn",title:"AZ-204 official practice assessment",url:"https://learn.microsoft.com/en-us/credentials/certifications/azure-developer/practice/assessment?assessmentId=35",time:"60 min"}
+        ],
+        concepts:["baseline score","identify weak domains","review wrong answers","note specific topics"],
+        tip:"After the practice test, group wrong answers by domain. Any domain below 60% gets two extra review sessions this week."
+      },
+      {
+        n:54, topic:"Review — App Service & Functions", sub:"Targeted weak-area study",
+        resources:[
+          {type:"learn",title:"AZ-204 learning path — App Service",url:"https://learn.microsoft.com/en-us/training/paths/create-azure-app-service-web-apps/",time:"30 min"},
+          {type:"learn",title:"AZ-204 learning path — Functions",url:"https://learn.microsoft.com/en-us/training/paths/implement-azure-functions/",time:"30 min"}
+        ],
+        concepts:["deployment slots swap","Durable patterns","hosting plans","cold starts","determinism rule"],
+        tip:"Write the fan-out/fan-in Durable pattern from memory. If you hesitate at any point, re-read the orchestrator constraints."
+      },
+      {
+        n:55, topic:"Review — Storage, Cosmos DB & Messaging", sub:"Targeted weak-area study",
+        resources:[
+          {type:"learn",title:"AZ-204 learning path — Storage",url:"https://learn.microsoft.com/en-us/training/paths/develop-solutions-that-use-azure-cosmos-db/",time:"30 min"},
+          {type:"learn",title:"AZ-204 learning path — Messaging",url:"https://learn.microsoft.com/en-us/training/paths/develop-message-based-solutions/",time:"30 min"}
+        ],
+        concepts:["blob tiers","SAS token types","Cosmos DB consistency","partition key strategy","messaging service comparison"],
+        tip:"Draw the messaging decision table: Service Bus vs Event Hubs vs Event Grid vs Storage Queue. Be able to justify each choice in a sentence."
+      },
+      {
+        n:56, topic:"Review — Security & Identity", sub:"Targeted weak-area study",
+        resources:[
+          {type:"learn",title:"AZ-204 learning path — Security",url:"https://learn.microsoft.com/en-us/training/paths/az-204-implement-security-azure-solutions/",time:"60 min"}
+        ],
+        concepts:["OAuth flow decision","JWT claims","Managed Identity types","Key Vault access policies vs RBAC","DefaultAzureCredential chain"],
+        tip:"If you can answer 'which OAuth flow? why? what claim would you check?' for 5 different scenario descriptions — you're ready on identity."
+      },
+      {
+        n:57, topic:"Review — Containers, APIM & CDN", sub:"Targeted weak-area study",
+        resources:[
+          {type:"learn",title:"AZ-204 learning path — Containers",url:"https://learn.microsoft.com/en-us/training/paths/az-204-implement-iaas-solutions/",time:"30 min"},
+          {type:"learn",title:"AZ-204 learning path — APIM",url:"https://learn.microsoft.com/en-us/training/paths/az-204-implement-api-management/",time:"30 min"}
+        ],
+        concepts:["ACI vs AKS","container groups","APIM policy scopes","<base/>","validate-jwt","CDN caching modes","App Configuration"],
+        tip:"APIM policy execution order: global → product → API → operation (inbound). Reversed for outbound. Always think about where to place a policy based on scope."
+      },
+      {
+        n:58, topic:"Full practice assessment #2", sub:"Measure improvement · focus final gaps",
+        resources:[
+          {type:"learn",title:"AZ-204 official practice assessment (repeat)",url:"https://learn.microsoft.com/en-us/credentials/certifications/azure-developer/practice/assessment?assessmentId=35",time:"60 min"}
+        ],
+        concepts:["measure improvement vs Day 53","confirm 75%+ target","final gap analysis","exam confidence check"],
+        tip:"Target 75%+ on the practice assessment before booking. This gives a 5-point buffer above the real 70% pass threshold."
+      },
+      {
+        n:59, topic:"Exam strategy & scenario questions", sub:"Time management · elimination · flagging",
+        resources:[
+          {type:"doc",title:"AZ-204 exam skills measured",url:"https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-204",time:"30 min"},
+          {type:"doc",title:"Microsoft exam tips and tricks",url:"https://learn.microsoft.com/en-us/credentials/certifications/exam-tips-tricks",time:"30 min"}
+        ],
+        concepts:["165 minutes for ~60 questions","case studies","mark for review","elimination strategy","read all options before choosing"],
+        tip:"Read every answer option before selecting. Microsoft exams often have two plausible options where one is slightly more correct. Elimination usually reveals it."
+      },
+      {
+        n:60, topic:"Final review & exam day prep", sub:"Rest · logistics · confidence",
+        resources:[
+          {type:"learn",title:"AZ-204 exam overview & scheduling",url:"https://learn.microsoft.com/en-us/credentials/certifications/azure-developer/",time:"15 min"},
+          {type:"doc",title:"What to expect on exam day",url:"https://learn.microsoft.com/en-us/credentials/certifications/exam-day-experience",time:"15 min"}
+        ],
+        concepts:["review your notes","light study only","verify exam logistics","ID requirements","exam environment check","mindset"],
+        tip:"Day 60: don't cram. Light review of your personal notes only. Sleep well. Your 60 days of structured study has prepared you — trust the process. Good luck! 🎉"
+      }
+    ]
+  }
+];
+
+// ── STATE ──
+const totalDays = 60;
+const completed = JSON.parse(localStorage.getItem('az204_done') || '[]');
+
+function save() { localStorage.setItem('az204_done', JSON.stringify(completed)); }
+
+function updateGlobal() {
+  const n = completed.length;
+  document.getElementById('done-count').textContent = n;
+  document.getElementById('overall-pct').textContent = `${n} / ${totalDays} days`;
+  document.getElementById('overall-bar').style.width = `${(n/totalDays)*100}%`;
+  const pips = document.getElementById('days-pips');
+  pips.innerHTML = '';
+  for (let i=1;i<=totalDays;i++) {
+    const d = document.createElement('div');
+    d.className = 'day-pip' + (completed.includes(i) ? ' done' : i === nextDay() ? ' today' : '');
+    d.title = `Day ${i}`;
+    d.onclick = () => scrollToDay(i);
+    pips.appendChild(d);
+  }
+  // update phase bars
+  plan.forEach(phase => {
+    const bar = document.getElementById(`pbar-${phase.phase}`);
+    const pct = document.getElementById(`ppct-${phase.phase}`);
+    if (!bar) return;
+    const donePh = phase.days.filter(d => completed.includes(d.n)).length;
+    const total = phase.days.length;
+    bar.style.width = `${(donePh/total)*100}%`;
+    if (pct) pct.textContent = `${donePh}/${total}`;
+  });
+  // update card states
+  document.querySelectorAll('.day-card').forEach(card => {
+    const n = parseInt(card.dataset.day);
+    card.classList.toggle('completed', completed.includes(n));
+    card.classList.toggle('today-card', n === nextDay());
+  });
+}
+
+function nextDay() {
+  for (let i=1;i<=totalDays;i++) { if (!completed.includes(i)) return i; }
+  return null;
+}
+
+function scrollToDay(n) {
+  const el = document.querySelector(`.day-card[data-day="${n}"]`);
+  if (el) el.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+function toggleDay(n) {
+  const card = document.querySelector(`.day-card[data-day="${n}"]`);
+  card.classList.toggle('open');
+}
+
+function toggleDone(n, e) {
+  e.stopPropagation();
+  const idx = completed.indexOf(n);
+  if (idx >= 0) completed.splice(idx, 1);
+  else completed.push(n);
+  save();
+  updateGlobal();
+}
+
+function openLink(url) { window.open(url, '_blank'); }
+
+const typeIcon = { learn:'📘', lab:'🧪', video:'▶️', doc:'📄' };
+const typeCls  = { learn:'res-learn', lab:'res-lab', video:'res-video', doc:'res-doc' };
+
+function renderPlan() {
+  const container = document.getElementById('plan-content');
+  container.innerHTML = plan.map(phase => `
+    <div class="phase-header">
+      <div class="phase-num">${phase.phase}</div>
+      <div class="phase-info">
+        <div class="phase-title">${phase.phaseTitle}</div>
+        <div class="phase-meta">${phase.phaseDays} · ${phase.days.length} sessions</div>
+      </div>
+      <div class="phase-progress-mini">
+        <div class="phase-bar"><div class="phase-bar-fill" id="pbar-${phase.phase}" style="width:0%"></div></div>
+        <span class="phase-pct-mini" id="ppct-${phase.phase}">0/${phase.days.length}</span>
+      </div>
+    </div>
+    ${phase.days.map(day => `
+      <div class="day-card" data-day="${day.n}">
+        <div class="day-header" onclick="toggleDay(${day.n})">
+          <div class="day-num-badge">D${day.n}</div>
+          <div class="day-header-info">
+            <div class="day-topic">${day.topic} ${day.n === nextDay() ? '<span class="today-tag">TODAY</span>' : ''}</div>
+            <div class="day-sub">${day.sub}</div>
+          </div>
+          <div class="day-actions">
+            <button class="check-btn" onclick="toggleDone(${day.n}, event)" title="Mark complete">✓</button>
+            <span class="chevron-icon">▼</span>
+          </div>
+        </div>
+        <div class="day-body">
+          <div class="time-badge">⏱ 60 min session</div>
+          <div class="resource-list">
+            ${day.resources.map(r => `
+              <div class="resource-item" onclick="openLink('${r.url}')">
+                <div class="res-icon ${typeCls[r.type]}">${typeIcon[r.type]}</div>
+                <div class="res-info">
+                  <div class="res-title">${r.title}</div>
+                  <div class="res-meta">Microsoft Learn · ${r.type === 'learn' ? 'Module' : r.type === 'doc' ? 'Documentation' : r.type === 'lab' ? 'Lab' : 'Video'}</div>
+                </div>
+                <div class="res-time">${r.time}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="key-concepts">
+            <div class="concepts-title">Key concepts for today</div>
+            <div class="concept-tags">${day.concepts.map(c => `<span class="concept-tag">${c}</span>`).join('')}</div>
+          </div>
+          ${day.tip ? `<div class="tip-box">${day.tip}</div>` : ''}
+        </div>
+      </div>
+    `).join('')}
+  `).join('');
+}
+
+renderPlan();
+updateGlobal();
+
+// Auto-open today's card
+const td = nextDay();
+if (td) {
+  const el = document.querySelector(`.day-card[data-day="${td}"]`);
+  if (el) { el.classList.add('open'); setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'center'}),400); }
+}
+</script>
+</body>
+</html>
